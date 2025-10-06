@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum MatchStatus {
+  pending
+  proposed
+  claimed
+  declined
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String?   @unique
+  name           String?
+  role           String    @default("client")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  accounts       Account[]
+  sessions       Session[]
+  doulaProfile   Doula?
+  clientProfile  Client?
+  claims         Claim[]
+}
+
+model Client {
+  id                String    @id @default(cuid())
+  firstName         String
+  lastName          String
+  email             String
+  phone             String
+  preferredLanguage String
+  zip               String
+  stage             String
+  dueDate           DateTime?
+  riskFlags         String[]
+  supportNeeds      String[]
+  consentShare      Boolean
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  matches           Match[]
+  userId            String?
+  user              User?     @relation(fields: [userId], references: [id])
+}
+
+model Doula {
+  id               String    @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String
+  phone            String?
+  languages        String[]
+  zip              String
+  maxRadiusMiles   Int
+  certifications   String[]
+  yearsExperience  Int
+  specialties      String[]
+  capacity         Int
+  currentCaseload  Int        @default(0)
+  availability     String?
+  userId           String?   @unique
+  user             User?     @relation(fields: [userId], references: [id])
+  matches          Match[]
+}
+
+model Match {
+  id         String      @id @default(cuid())
+  clientId   String
+  doulaId    String?
+  score      Float?
+  status     MatchStatus @default(pending)
+  signals    Json?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  client     Client      @relation(fields: [clientId], references: [id])
+  doula      Doula?      @relation(fields: [doulaId], references: [id])
+  claims     Claim[]
+}
+
+model Claim {
+  id        String   @id @default(cuid())
+  matchId   String
+  actorId   String
+  action    String
+  createdAt DateTime @default(now())
+  match     Match    @relation(fields: [matchId], references: [id])
+  actor     User     @relation(fields: [actorId], references: [id])
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @map("refresh_token")
+  access_token      String? @map("access_token")
+  expires_at        Int?    @map("expires_at")
+  token_type        String? @map("token_type")
+  scope             String?
+  id_token          String? @map("id_token")
+  session_state     String? @map("session_state")
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

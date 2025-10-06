@@ -1,0 +1,14 @@
+{
+  "intake_title": { "en": "Tell us about your pregnancy journey", "hc": "Rakonte nou sou vwayaj gwosès ou" },
+  "intake_subtitle": {
+    "en": "We use your answers to pair you with a doula who understands your language, culture, and needs.",
+    "hc": "Nou itilize repons ou yo pou nou jwenn yon dola ki konprann lang ou, kilti ou, ak bezwen ou yo."
+  },
+  "intake_consent": {
+    "en": "I agree to share this information with Dieudonne Foundation doulas.",
+    "hc": "Mwen dakò pou pataje enfòmasyon sa yo ak dola Fondasyon Dieudonne."
+  },
+  "dashboard_heading": { "en": "Your current families", "hc": "Fanmi w ap sipòte yo" },
+  "unmatched_heading": { "en": "Unmatched queue", "hc": "Lis fanmi k ap tann yo" },
+  "suggested_heading": { "en": "Suggested matches", "hc": "Matche nou pwopoze yo" }
+}
